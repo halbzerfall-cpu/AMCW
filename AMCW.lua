@@ -41,6 +41,7 @@ local nextScan = 0
 local nextNameRefresh = 0
 local lastWorldChildren = -1
 local lastRosterRequest = 0
+local nextRosterRefresh = 0
 local forcingCvar = false
 local vHidden = false
 local plateBuffsSuppressed = false
@@ -433,7 +434,10 @@ local function ScanUnit(unit)
     local name = UnitName(unit)
     if not name then return end
     local guild, rank = GetGuildInfo(unit)
-    if not guild or guild == "" then return end
+    if not guild or guild == "" then
+        RemoveKnown(name)
+        return
+    end
     if IsTrackedGuild(guild) then
         SetKnown(name, guild, rank)
     else
@@ -1415,6 +1419,14 @@ updater:SetScript("OnUpdate", function(_, elapsed)
         elapsed = 0.1
     end
     local now = GetTime()
+    if now >= nextRosterRefresh then
+        nextRosterRefresh = now + 60
+        if GetGuildInfo("player") then
+            RequestGuildRoster(false)
+            RefreshOwnGuildRoster()
+            nextNameRefresh = 0
+        end
+    end
     UpdateMarkers(now, elapsed)
     UpdateTestMarker(now)
 end)
@@ -1458,6 +1470,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2)
         end
         nextScan = 0
         nextNameRefresh = 0
+        nextRosterRefresh = GetTime() + 1
         WBPrint("загружен. Настройки: /wb, помощь: /wb help.")
     elseif event == "PLAYER_ENTERING_WORLD" then
         RequestGuildRoster(false)
@@ -1469,15 +1482,18 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2)
         end
         nextScan = 0
         nextNameRefresh = 0
+        nextRosterRefresh = GetTime() + 1
     elseif event == "PLAYER_LOGOUT" then
         RestorePlateBuffsUnknown()
     elseif event == "GUILD_ROSTER_UPDATE" then
         RefreshOwnGuildRoster()
         nextNameRefresh = 0
+        nextRosterRefresh = GetTime() + 60
     elseif event == "PLAYER_GUILD_UPDATE" then
         RequestGuildRoster(false)
         RefreshOwnGuildRoster()
         nextNameRefresh = 0
+        nextRosterRefresh = GetTime() + 60
     elseif event == "UPDATE_MOUSEOVER_UNIT" then
         ScanUnit("mouseover")
     elseif event == "PLAYER_TARGET_CHANGED" then
