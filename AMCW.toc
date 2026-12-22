@@ -3,7 +3,7 @@
 ## Notes: Значки гильдий «Ночная Стража», «Дневная Стража» и «Сумеречная стража» над головами игроков.
 ## Notes-ruRU: Значки гильдий «Ночная Стража», «Дневная Стража» и «Сумеречная стража» над головами игроков.
 ## Author: halbzerfall-cpu
-## Version: 1.4.4
+## Version: 1.4.5
 ## SavedVariables: WatchBadgesDB
 ## X-Category: Interface Enhancements
 
